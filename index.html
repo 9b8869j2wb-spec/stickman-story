@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>The stickman story</title>
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+  :root {
+    --cyan: #5ff6ff;
+    --blue: #3a7bff;
+    --bg: #03060d;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body {
+    background: radial-gradient(ellipse at 50% 85%, #0b1f3a 0%, var(--bg) 60%);
+    color: #e8fbff;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 100%; padding: 24px 16px 40px; overflow-x: hidden;
+  }
+
+  /* The projector stage */
+  .stage {
+    position: relative;
+    width: min(78vw, 420px);
+    aspect-ratio: 1 / 1.35;
+    display: flex; align-items: flex-start; justify-content: center;
+  }
+
+  /* Light cone rising from the emitter */
+  .beam {
+    position: absolute; left: 50%; bottom: 7%;
+    width: 120%; height: 92%;
+    transform: translateX(-50%);
+    background: linear-gradient(to top, rgba(95,246,255,.38), rgba(95,246,255,.05) 70%, transparent);
+    clip-path: polygon(44% 100%, 56% 100%, 100% 0, 0 0);
+    filter: blur(6px);
+    animation: beam 3.2s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes beam { 50% { opacity: .55; } }
+
+  /* Emitter disc */
+  .emitter {
+    position: absolute; left: 50%; bottom: 2%;
+    width: 46%; aspect-ratio: 4 / 1; transform: translateX(-50%);
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, #bffcff 0%, var(--cyan) 18%, #1b4f8a 55%, #0a1a2e 75%);
+    box-shadow: 0 0 30px 8px rgba(95,246,255,.55), 0 0 80px 20px rgba(58,123,255,.35);
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse { 50% { box-shadow: 0 0 18px 4px rgba(95,246,255,.4), 0 0 50px 12px rgba(58,123,255,.25); } }
+
+  /* The hologram itself */
+  .holo {
+    position: relative; width: 82%; margin-top: 6%;
+    animation: float 4s ease-in-out infinite, spin 9s ease-in-out infinite;
+    transform-style: preserve-3d;
+  }
+  @keyframes float { 50% { translate: 0 -12px; } }
+  @keyframes spin {
+    0%, 100% { transform: perspective(700px) rotateY(-14deg); }
+    50% { transform: perspective(700px) rotateY(14deg); }
+  }
+  .holo img {
+    display: block; width: 100%; height: auto;
+    filter: drop-shadow(0 0 10px rgba(95,246,255,.8)) drop-shadow(0 0 28px rgba(58,123,255,.6));
+    opacity: .9;
+    animation: flicker 5s steps(1) infinite;
+    -webkit-user-drag: none; user-select: none;
+  }
+  @keyframes flicker {
+    0%, 100% { opacity: .9; }
+    41% { opacity: .55; } 42% { opacity: .9; }
+    43% { opacity: .4; } 44% { opacity: .9; }
+    77% { opacity: .7; } 78% { opacity: .9; }
+  }
+
+  /* Glitch slices: copies of the image, clipped to bands, jolted sideways now and then */
+  .holo .slice {
+    position: absolute; inset: 0; pointer-events: none;
+    mix-blend-mode: screen; opacity: 0;
+  }
+  .holo .slice.a { clip-path: inset(22% 0 66% 0); animation: glitchA 5s steps(1) infinite; filter: hue-rotate(-40deg) drop-shadow(0 0 8px var(--cyan)); }
+  .holo .slice.b { clip-path: inset(58% 0 30% 0); animation: glitchB 6.5s steps(1) infinite; filter: hue-rotate(60deg) drop-shadow(0 0 8px var(--blue)); }
+  @keyframes glitchA {
+    0%, 100% { opacity: 0; transform: none; }
+    41% { opacity: .9; transform: translateX(-14px); }
+    43% { opacity: .9; transform: translateX(10px); }
+    44% { opacity: 0; transform: none; }
+  }
+  @keyframes glitchB {
+    0%, 100% { opacity: 0; transform: none; }
+    63% { opacity: .9; transform: translateX(16px); }
+    65% { opacity: 0; transform: none; }
+  }
+
+  /* Scanlines, only over the hologram */
+  .holo::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(to bottom, rgba(0,0,0,.28) 0 2px, transparent 2px 5px);
+    -webkit-mask: url(troll.webp) center / contain no-repeat;
+            mask: url(troll.webp) center / contain no-repeat;
+    animation: scan 1.2s linear infinite;
+  }
+  @keyframes scan { to { background-position: 0 5px; } }
+
+  /* A bright band sweeping up through the hologram */
+  .holo::before {
+    content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    background: linear-gradient(to bottom, transparent 0 40%, rgba(190,252,255,.55) 50%, transparent 60% 100%);
+    background-size: 100% 300%;
+    -webkit-mask: url(troll.webp) center / contain no-repeat;
+            mask: url(troll.webp) center / contain no-repeat;
+    mix-blend-mode: screen;
+    animation: sweep 3.6s linear infinite;
+  }
+  @keyframes sweep { from { background-position: 0 100%; } to { background-position: 0 0%; } }
+
+  h1 {
+    margin-top: 18px;
+    font-size: clamp(1.8rem, 7vw, 2.8rem); font-weight: 800; letter-spacing: .02em;
+    text-align: center;
+    color: #dffcff;
+    text-shadow: 0 0 8px var(--cyan), 0 0 24px var(--blue);
+  }
+
+  .download {
+    margin-top: 26px;
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 16px 28px; border-radius: 999px;
+    font-size: 1.2rem; font-weight: 700; color: #02121a; text-decoration: none;
+    background: linear-gradient(180deg, #a9fbff, var(--cyan));
+    box-shadow: 0 0 18px rgba(95,246,255,.7), inset 0 -3px 0 rgba(0,0,0,.18);
+    transition: transform .15s ease;
+  }
+  .download:active { transform: scale(.96); }
+  .download svg { width: 22px; height: 22px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; }
+  }
+</style>
+</head>
+<body>
+  <div class="stage" aria-hidden="true">
+    <div class="beam"></div>
+    <div class="holo">
+      <img src="troll.webp" alt="">
+      <img class="slice a" src="troll.webp" alt="">
+      <img class="slice b" src="troll.webp" alt="">
+    </div>
+    <div class="emitter"></div>
+  </div>
+
+  <h1>The stickman story</h1>
+
+  <a class="download" href="the-stickman-story.pdf" download="The stickman story.pdf">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m6 11 6 6 6-6"/><path d="M4 21h16"/></svg>
+    Download the book
+  </a>
+</body>
+</html>
