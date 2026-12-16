@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>The stickman story</title>
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+  :root { --cyan: #5ff6ff; --bg: #03060d; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; background: var(--bg); color: #e8fbff;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { display: flex; flex-direction: column; overflow: hidden; }
+
+  header {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; padding-top: max(10px, env(safe-area-inset-top));
+    background: rgba(8,20,36,.9); border-bottom: 1px solid rgba(95,246,255,.25);
+  }
+  header a, header select, header button {
+    font: inherit; color: #dffcff; background: rgba(95,246,255,.12);
+    border: 1px solid rgba(95,246,255,.35); border-radius: 10px;
+    padding: 8px 12px; text-decoration: none; cursor: pointer;
+  }
+  header select { flex: 1; min-width: 0; }
+  header select option { color: #000; }
+  .count { white-space: nowrap; color: #9fd8e6; font-variant-numeric: tabular-nums; }
+
+  main {
+    flex: 1; position: relative; display: flex; align-items: center; justify-content: center;
+    min-height: 0; padding: 10px; touch-action: pan-y pinch-zoom;
+  }
+  main img {
+    max-width: 100%; max-height: 100%; object-fit: contain;
+    background: #fff; border-radius: 6px;
+    box-shadow: 0 0 24px rgba(95,246,255,.25);
+    user-select: none; -webkit-user-drag: none;
+  }
+  .nav {
+    position: absolute; top: 0; bottom: 0; width: 35%;
+    background: none; border: 0; cursor: pointer;
+    display: flex; align-items: center; color: rgba(223,252,255,.55); font-size: 2.6rem;
+  }
+  .nav.prev { left: 0; justify-content: flex-start; padding-left: 8px; }
+  .nav.next { right: 0; justify-content: flex-end; padding-right: 8px; }
+  .nav:disabled { visibility: hidden; }
+  .nav span { background: rgba(3,6,13,.55); border-radius: 50%; width: 52px; height: 52px;
+    display: flex; align-items: center; justify-content: center; }
+
+  @media (max-width: 600px) {
+    .nav { font-size: 1.8rem; }
+    .nav span { width: 34px; height: 34px; background: rgba(3,6,13,.3); }
+  }
+
+  footer { padding: 8px 14px; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+  input[type=range] { width: 100%; accent-color: var(--cyan); }
+</style>
+</head>
+<body>
+  <header>
+    <a href="./" aria-label="Home">&#8962;</a>
+    <select id="chapter" aria-label="Jump to a chapter"></select>
+    <span class="count" id="count"></span>
+  </header>
+
+  <main id="stage">
+    <img id="page" alt="">
+    <button class="nav prev" id="prev" aria-label="Previous page"><span>&#8249;</span></button>
+    <button class="nav next" id="next" aria-label="Next page"><span>&#8250;</span></button>
+  </main>
+
+  <footer>
+    <input type="range" id="slider" min="1" value="1" aria-label="Page">
+  </footer>
+
+<script>
+const TOTAL = 360;
+const CHAPTERS = [
+  [1, "Cover"], [2, "Title page"], [3, "Contents"],
+  [4, "Chapter 2: The sitckmam story 2"], [11, "Chapter 3: The sitckmam story 3"],
+  [22, "Chapter 4: The sitckmam story 4"], [32, "Chapter 5: The stickmam story 5"],
+  [49, "I did not like it"], [51, "Chapter 7: The sitckmam story 7"],
+  [63, "Chapter 8: Sitckmam story 8"], [75, "Chapter 9: The sitckmam story 9"],
+  [89, "Chapter 10: 10 story sitckmam the"], [99, "Chapter 11: The stickmam story 11"],
+  [113, "Chapter 12: The stickmam story 12"], [119, "Chapter 13: The stickmam story 13"],
+  [128, "Chapter 14: The sitckmam story 14"], [136, "Chapter 15: The sitckmam story 15"],
+  [142, "Chapter 16: The stickmam story 16"], [158, "Chapter 17: The stickmam story 17"],
+  [184, "Chapter 18: The stickmam story 18"], [191, "Chapter 19: The stickmam story 19"],
+  [198, "Chapter 20: THE STICKMAM STORY 20"], [210, "Chapter 21: The stickmam story 21"],
+  [221, "Chapter 22: The stickmam story 22"], [229, "Chapter 23: The stickmam story 23"],
+  [239, "Chapter 24: Stickmam story 24"], [249, "Chapter 25: The stickmam story 25"],
+  [261, "Chapter 26: The stickmam story 26"], [270, "Chapter 27: The stickmam story 27"],
+  [276, "Chapter 28: The stickmam story 28"], [282, "Chapter 29: The stickmam story 29"],
+  [287, "Chapter 30: The stickmam story 30\u{1F62D}"], [291, "Chapter 31: The stickmam story 31"],
+  [305, "Chapter 32: 32 yrots mamkcits eht"], [312, "Chapter 33: Rapping stickmam story 33"],
+  [321, "Chapter 34: The stickmam story 34 memes"], [329, "The sitckmam story"],
+  [337, "Oh no"], [339, "No drugs"], [346, "Sneakysnacks"],
+  [353, "Logo of sneakybobs"], [356, "TAPE MOUTH"]
+];
+
+const img = document.getElementById("page");
+const sel = document.getElementById("chapter");
+const count = document.getElementById("count");
+const slider = document.getElementById("slider");
+const prev = document.getElementById("prev");
+const next = document.getElementById("next");
+slider.max = TOTAL;
+
+for (const [p, t] of CHAPTERS) sel.add(new Option(t, p));
+
+const src = n => `pages/${String(n).padStart(3, "0")}.webp`;
+const cache = {};
+function preload(n) {
+  if (n < 1 || n > TOTAL || cache[n]) return;
+  cache[n] = new Image(); cache[n].src = src(n);
+}
+
+let page = 1;
+function show(n, push = true) {
+  page = Math.min(TOTAL, Math.max(1, n));
+  img.src = src(page);
+  img.alt = `Page ${page}`;
+  count.textContent = `${page} / ${TOTAL}`;
+  slider.value = page;
+  prev.disabled = page === 1;
+  next.disabled = page === TOTAL;
+  let ch = CHAPTERS[0][0];
+  for (const [p] of CHAPTERS) if (p <= page) ch = p;
+  sel.value = ch;
+  for (const d of [1, 2, 3, -1]) preload(page + d);
+  if (push) history.replaceState(null, "", `#${page}`);
+  try { localStorage.setItem("stickman-page", page); } catch (e) {}
+}
+
+prev.onclick = () => show(page - 1);
+next.onclick = () => show(page + 1);
+sel.onchange = () => show(+sel.value);
+slider.oninput = () => show(+slider.value);
+
+document.addEventListener("keydown", e => {
+  if (e.target === sel) return;
+  if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); show(page + 1); }
+  if (e.key === "ArrowLeft") show(page - 1);
+});
+
+let x0 = null;
+const stage = document.getElementById("stage");
+stage.addEventListener("touchstart", e => { if (e.touches.length === 1) x0 = e.touches[0].clientX; }, { passive: true });
+stage.addEventListener("touchend", e => {
+  if (x0 === null) return;
+  const dx = e.changedTouches[0].clientX - x0; x0 = null;
+  if (Math.abs(dx) > 50) show(page + (dx < 0 ? 1 : -1));
+});
+
+const fromHash = parseInt(location.hash.slice(1), 10);
+let start = 1;
+if (fromHash) start = fromHash;
+else { try { start = parseInt(localStorage.getItem("stickman-page"), 10) || 1; } catch (e) {} }
+show(start, !!fromHash);
+</script>
+</body>
+</html>
